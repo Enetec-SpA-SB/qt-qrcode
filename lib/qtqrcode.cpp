@@ -114,11 +114,19 @@ void QtQrCode::encode()
 
 void QtQrCode::setBaseQrCodeData(QRcode *qrCode)
 {
-    d->width = qrCode->width;
-    d->data.clear();
-    // TODO: Beware it here
-    d->data = (const char *) qrCode->data;
-    QRcode_free(qrCode);
+	if (!qrCode) {
+		d->width = 0;
+		d->data.clear();
+		return;
+	}
+
+	const int w = qrCode->width;
+	const int len = w > 0 ? w * w : 0;           // libqrencode: data size = width*width
+
+	d->width = w;
+	d->data  = QByteArray(reinterpret_cast<const char*>(qrCode->data), len); // <-- COPIA
+
+	QRcode_free(qrCode);  // prendiamo ownership e liberiamo qui
 }
 
 void QtQrCode::encodeData()
